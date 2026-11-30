@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RNN Crash Stacktrace Clusterer</title>
+    <style>
+        body {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+        }
+        textarea, pre {
+            background-color: #282828;
+            border: 1px solid #3e3e3e;
+            color: #d4d4d4;
+            padding: 10px;
+            width: 100%;
+        }
+        button {
+            background-color: #555;
+            border: none;
+            color: #d4d4d4;
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #777;
+        }
+    </style>
+</head>
+<body>
+    <h1>RNN Crash Stacktrace Clusterer</h1>
+    <textarea id="input" rows="4" cols="50">crash head unit stack trace error</textarea><br><br>
+    <button id="run">Run</button><br><br>
+    <pre id="output"></pre>
+
+    <script>
+        function tokenizeSignature(signature) {
+            return signature.split();
+        }
+
+        function embedTokens(tokens) {
+            return tokens.map(token => token.split('').map(c => c.charCodeAt(0)));
+        }
+
+        function clusterEmbeddings(embeddings) {
+            return embeddings.map(embedding => embedding.reduce((a, b) => a + b, 0));
+        }
+
+        function demo() {
+            const signature = document.getElementById('input').value;
+            const tokens = tokenizeSignature(signature);
+            const embeddings = embedTokens(tokens);
+            const clusters = clusterEmbeddings(embeddings);
+            return { signature, tokens, embeddings, clusters };
+        }
+
+        document.getElementById('run').addEventListener('click', () => {
+            const result = demo();
+            document.getElementById('output').textContent = JSON.stringify(result, null, 2);
+        });
+
+        window.onload = () => {
+            const result = demo();
+            document.getElementById('output').textContent = JSON.stringify(result, null, 2);
+        };
+    </script>
+</body>
+</html>
